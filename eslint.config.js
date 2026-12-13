@@ -10,7 +10,8 @@ export default tseslint.config(
       "**/.codex-to-llm/**",
       "**/.codex-minimal/**",
       "**/tmp-auth/**",
-      "**/test/fixtures/**"
+      "**/test/fixtures/**",
+      ".github/scripts/automerge-policy.mjs"
     ]
   },
   js.configs.recommended,
