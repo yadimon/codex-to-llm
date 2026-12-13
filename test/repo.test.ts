@@ -164,29 +164,26 @@ test("shebang fixtures stay tracked as executable so Linux CI can run them direc
   }
 });
 
-function runOfflineSmoke(target: string, version: string | undefined) {
-  const env = { ...process.env };
-  delete env.SMOKE_PUBLISHED_VERSION;
+function runOfflineSmoke(target: string, env: NodeJS.ProcessEnv) {
   const result = spawnSync(
     process.execPath,
     ["--import", "tsx/esm", path.join(repoRoot, "scripts", "smoke-published-offline.ts"), target],
-    {
-      cwd: repoRoot,
-      encoding: "utf8",
-      env: version === undefined ? env : { ...env, SMOKE_PUBLISHED_VERSION: version }
-    }
+    { cwd: repoRoot, encoding: "utf8", env }
   );
   return { status: result.status, output: `${result.stdout}${result.stderr}` };
 }
 
 test("offline published smoke rejects a missing SMOKE_PUBLISHED_VERSION", () => {
-  const result = runOfflineSmoke("core", undefined);
+  const env = Object.fromEntries(
+    Object.entries(process.env).filter(([key]) => key !== "SMOKE_PUBLISHED_VERSION")
+  );
+  const result = runOfflineSmoke("core", env);
   assert.equal(result.status, 1);
   assert.match(result.output, /SMOKE_PUBLISHED_VERSION must be an exact version/);
 });
 
 test("offline published smoke rejects a version tag such as latest", () => {
-  const result = runOfflineSmoke("core", "latest");
+  const result = runOfflineSmoke("core", { ...process.env, SMOKE_PUBLISHED_VERSION: "latest" });
   assert.equal(result.status, 1);
   assert.match(result.output, /SMOKE_PUBLISHED_VERSION must be an exact version/);
 });
