@@ -38,7 +38,9 @@
     "smoke:published": "npm run smoke:published-core && npm run smoke:published-server && npm run smoke:published-npx",
     "smoke:published-vision:core": "tsx ./scripts/smoke-published-core.ts --vision",
     "smoke:published-vision:server": "tsx ./scripts/smoke-published-server.ts --vision",
-    "smoke:published-vision": "npm run smoke:published-vision:core && npm run smoke:published-vision:server"
+    "smoke:published-vision": "npm run smoke:published-vision:core && npm run smoke:published-vision:server",
+    "smoke:published-offline-core": "tsx ./scripts/smoke-published-offline.ts core",
+    "smoke:published-offline-server": "tsx ./scripts/smoke-published-offline.ts server"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

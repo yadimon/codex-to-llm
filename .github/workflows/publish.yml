@@ -25,6 +25,8 @@ jobs:
     permissions:
       contents: read
       id-token: write
+    outputs:
+      version: ${{ steps.version.outputs.value }}
 
     steps:
       - name: Checkout
@@ -77,8 +79,20 @@ jobs:
       - name: Publish core package dry run
         run: npm run publish:dry-run --workspace @yadimon/codex-to-llm
 
+      - name: Read package version
+        id: version
+        run: echo "value=$(node -p "require('./packages/codex-to-llm/package.json').version")" >> "$GITHUB_OUTPUT"
+
       - name: Publish core package to npm with Trusted Publishing
         run: npm publish --workspace @yadimon/codex-to-llm
+
+  smoke-core:
+    needs: publish-core
+    uses: ./.github/workflows/smoke-published.yml
+    with:
+      package: "@yadimon/codex-to-llm"
+      script: "smoke:published-offline-core"
+      version: ${{ needs.publish-core.outputs.version }}
 
   publish-server:
     if: github.event_name == 'workflow_dispatch' && github.event.inputs.package == 'codex-to-llm-server' || startsWith(github.ref_name, 'codex-to-llm-server-v')
@@ -86,6 +100,8 @@ jobs:
     permissions:
       contents: read
       id-token: write
+    outputs:
+      version: ${{ steps.version.outputs.value }}
 
     steps:
       - name: Checkout
@@ -138,5 +154,17 @@ jobs:
       - name: Publish server package dry run
         run: npm run publish:dry-run --workspace @yadimon/codex-to-llm-server
 
+      - name: Read package version
+        id: version
+        run: echo "value=$(node -p "require('./packages/codex-to-llm-server/package.json').version")" >> "$GITHUB_OUTPUT"
+
       - name: Publish server package to npm with Trusted Publishing
         run: npm publish --workspace @yadimon/codex-to-llm-server
+
+  smoke-server:
+    needs: publish-server
+    uses: ./.github/workflows/smoke-published.yml
+    with:
+      package: "@yadimon/codex-to-llm-server"
+      script: "smoke:published-offline-server"
+      version: ${{ needs.publish-server.outputs.version }}

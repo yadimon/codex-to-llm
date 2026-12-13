@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import * as fs from "node:fs";
 import * as path from "node:path";
 
@@ -162,4 +162,28 @@ test("shebang fixtures stay tracked as executable so Linux CI can run them direc
       `${fixture} must be tracked with mode 100755, got: ${indexEntry || "<untracked>"}`
     );
   }
+});
+
+function runOfflineSmoke(target: string, env: NodeJS.ProcessEnv) {
+  const result = spawnSync(
+    process.execPath,
+    ["--import", "tsx/esm", path.join(repoRoot, "scripts", "smoke-published-offline.ts"), target],
+    { cwd: repoRoot, encoding: "utf8", env }
+  );
+  return { status: result.status, output: `${result.stdout}${result.stderr}` };
+}
+
+test("offline published smoke rejects a missing SMOKE_PUBLISHED_VERSION", () => {
+  const env = Object.fromEntries(
+    Object.entries(process.env).filter(([key]) => key !== "SMOKE_PUBLISHED_VERSION")
+  );
+  const result = runOfflineSmoke("core", env);
+  assert.equal(result.status, 1);
+  assert.match(result.output, /SMOKE_PUBLISHED_VERSION must be an exact version/);
+});
+
+test("offline published smoke rejects a version tag such as latest", () => {
+  const result = runOfflineSmoke("core", { ...process.env, SMOKE_PUBLISHED_VERSION: "latest" });
+  assert.equal(result.status, 1);
+  assert.match(result.output, /SMOKE_PUBLISHED_VERSION must be an exact version/);
 });
